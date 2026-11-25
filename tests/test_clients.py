@@ -1,18 +1,18 @@
 import asyncio
 import logging
 from importlib.metadata import version
-from typing import Any, Literal, cast
+from typing import Any, Literal, assert_type, cast
 
 import httpx2
 import pytest
 from pydantic import ValidationError
 from pydantic_core import from_json, to_json
-from typing_extensions import assert_type
 
 from tests.conftest import ClientFactory
 from tests.helpers import TrackingTransport, models, system_one
 from typesafe_sdk import (
     AsyncTypeSafeClient,
+    Box,
     Choice,
     ChoiceAnswer,
     JSONValue,
@@ -167,12 +167,22 @@ async def test_non_finite_numbers_are_stringified(clients: ClientFactory) -> Non
         body = from_json(request.content, allow_inf_nan=False)
         assert body["state"] == {"value": "NaN", "arr": [1.0, "Infinity", "-Infinity"]}
         assert body["temperature"] == "NaN"
+        questions = body["questions"]
+        assert questions["noul"]["instructions"] == {"r": "NaN"}
+        assert questions["choice"]["criteria"] == {"vip": {"max": "Infinity"}, "std": {"max": 50}}
+        assert questions["score"]["criteria"] == [{"max": 3}, {"max": "Infinity"}]
+        assert questions["box"]["instructions"] == {"min_area": "-Infinity"}
         return httpx2.Response(200, content=to_json(RESULT))
 
     await system_one(
         clients(handler),
         state={"value": float("nan"), "arr": [1.0, float("inf"), float("-inf")]},
-        questions={"q": {"type": "noul", "instructions": "?"}},
+        questions={
+            "noul": Noul(instructions={"r": float("nan")}),
+            "choice": Choice(instructions="?", criteria={"vip": {"max": float("inf")}, "std": {"max": 50}}),
+            "score": Score(instructions="?", criteria=[{"max": 3}, {"max": float("inf")}]),
+            "box": Box(instructions={"min_area": float("-inf")}),
+        },
         extra_body={"temperature": float("nan")},
     )
 

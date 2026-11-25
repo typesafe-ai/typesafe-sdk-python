@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import format_datetime
 from types import SimpleNamespace
 
@@ -252,8 +252,8 @@ def test_parse_retry_after(headers: dict[str, str], expected: float | None) -> N
 
 def test_backoff_dates_cap_and_jitter(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("time.time", lambda: 1_000_000.0)
-    future = format_datetime(datetime.fromtimestamp(1_000_010, timezone.utc), usegmt=True)
-    past = format_datetime(datetime.fromtimestamp(999_990, timezone.utc), usegmt=True)
+    future = format_datetime(datetime.fromtimestamp(1_000_010, UTC), usegmt=True)
+    past = format_datetime(datetime.fromtimestamp(999_990, UTC), usegmt=True)
     assert parse_retry_after(httpx2.Headers({"Retry-After": future})) == 10_000
     assert parse_retry_after(httpx2.Headers({"Retry-After": past})) == 0
     wait = RetryPolicy()._wait

@@ -1,7 +1,6 @@
-from typing import TypeVar
+from typing import TypeVar, assert_type
 
 from pydantic import BaseModel
-from typing_extensions import assert_type
 
 from tests.test_pydantic_response_models import KnownResponse, TypedSystemOneResponse
 from typesafe_sdk import AsyncTypeSafeClient, ChoiceAnswer, Noul, NoulAnswer, ScoreAnswer, SystemOneResponse, TypeSafeClient

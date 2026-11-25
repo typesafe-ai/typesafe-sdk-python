@@ -1,6 +1,6 @@
 [project]
 name = "typesafe-sdk"
-version = "0.7.5"
+version = "0.7.6"
 description = "Python SDK for TypeSafe AI API."
 readme = "README.md"
 license = "MIT"
@@ -11,7 +11,7 @@ authors = [
 maintainers = [
     { name = "Daniel Gafni", email = "daniel@typesafe.ai" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = ["typesafe", "sdk", "api", "ai"]
 classifiers = [
     "Typing :: Typed",
@@ -23,7 +23,6 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -49,7 +48,7 @@ http2 = [
     "httpx2[http2]>=2.0.0",
 ]
 pil = [
-    "pillow>=11.0.0",
+    "pillow>=13.0.0",
 ]
 zstd = [
     "backports-zstd>=1.0.0 ; python_version < '3.14'",
@@ -69,8 +68,9 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "backports-zstd>=1.0.0 ; python_version < '3.14'",
+    "deptry>=0.25.1",
     "gitpython>=3.1.62",
-    "pillow>=11.0.0",
+    "pillow>=13.0.0",
     "pyrefly>=1.2.0",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",

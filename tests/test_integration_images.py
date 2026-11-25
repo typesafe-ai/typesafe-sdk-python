@@ -1,7 +1,6 @@
-"""Live image tests, run only when `TYPESAFE_LIVE_IMAGES` is set, against an API that accepts images."""
+"""Live image tests."""
 
 import base64
-import os
 import struct
 import zlib
 from collections.abc import AsyncIterator
@@ -37,8 +36,6 @@ IMAGE_HEADERS = {"TypeSafe-Danger-Zone-Images": "true"}
 
 @pytest.fixture(params=["sync", "async"])
 async def image_client(request: pytest.FixtureRequest, live_api_key: str, live_compression: Literal[False] | None) -> AsyncIterator[Client]:
-    if not os.environ.get("TYPESAFE_LIVE_IMAGES"):
-        pytest.skip("TYPESAFE_LIVE_IMAGES is not set")
     if request.param == "async":
         async with AsyncTypeSafeClient(api_key=live_api_key, timeout=120, headers=IMAGE_HEADERS, compression=live_compression) as client:
             yield client
@@ -118,6 +115,7 @@ async def test_live_box(image_client: Client) -> None:
         image_client,
         state=Image.from_pil(photo),
         questions={"red_square": Box(instructions="The red square in the center")},
+        model="jev-preview",
     )
     box = result.boxes["red_square"]
     assert box is result.answers["red_square"]

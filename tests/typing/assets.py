@@ -1,10 +1,11 @@
 from collections.abc import Mapping
 from pathlib import Path
 from types import MappingProxyType
+from typing import assert_type
 
 import PIL.Image
 from pydantic import BaseModel
-from typing_extensions import Buffer, assert_type
+from typing_extensions import Buffer
 
 from typesafe_sdk import Asset, AsyncTypeSafeClient, Choice, Content, Image, Noul, Score, SystemOneResponse, TypeSafeClient
 

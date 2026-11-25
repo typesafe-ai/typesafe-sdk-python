@@ -13,6 +13,15 @@ import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / ".github/scripts"
 INCLUDES = "pyproject.toml\nsrc/\ndocs/changelog.md\n.github/workflows/publish.yml\n"
+# The Dagger workspace, its lockfile, and the module with its generated SDK and clients stay private.
+DAGGER_FILES = [
+    "dagger.toml",
+    "dagger.lock",
+    ".dagger/dagger-module.toml",
+    ".dagger/src/private.py",
+    ".dagger/sdk/pyproject.toml",
+    ".dagger/clients/core/pyproject.toml",
+]
 
 pytestmark = [
     pytest.mark.skipif(not (SCRIPTS / "sync_public.py").is_file(), reason="Public sync tooling is only available in the dev repository"),
@@ -74,7 +83,8 @@ def repos(tmp_path: Path) -> tuple[Path, Path, Path]:
     write(source, "src/typesafe_sdk/__init__.py", "# public source\n")
     write(source, ".github/workflows/publish.yml", "name: Publish\n")
     write(source, ".github/workflows/CI.yml", "private CI\n")
-    write(source, ".dagger/private.py", "private infrastructure\n")
+    for path in DAGGER_FILES:
+        write(source, path, "private infrastructure\n")
     write(source, "RELEASING.md", "private instructions\n")
     commit(source)
     commit(source, "more private history")
@@ -162,7 +172,7 @@ def test_sign_snapshot_and_push(repos: tuple[Path, Path, Path], signer: ModuleTy
     assert (destination / "src/run.sh").stat().st_mode & 0o777 == 0o755
     assert (destination / "src/image.bin").read_bytes() == b"\x00\xff\x80\r\n"
     assert not (destination / "obsolete.txt").exists()
-    assert not (destination / ".dagger").exists()
+    assert not any((destination / path).exists() for path in [".dagger", "dagger.toml", "dagger.lock"])
     assert git(destination, "rev-parse", "v42.0.0") == signed
     assert git(destination, "status", "--porcelain") == ""
     assert git(remote, "for-each-ref", "--format=%(refname)") == ("refs/heads/main" if with_history else "")
@@ -229,7 +239,8 @@ def test_snapshot_and_push_retries(repos: tuple[Path, Path, Path]) -> None:
     assert git(destination, "log", "-1", "--format=%s") == "Release v42.0.0"
     assert (destination / "src/typesafe_sdk/__init__.py").read_text() == "# public source\n"
     assert not any(
-        (destination / path).exists() for path in [".dagger", "RELEASING.md", ".releaseinclude", "src/untracked.py", ".github/workflows/CI.yml"]
+        (destination / path).exists()
+        for path in [".dagger", "dagger.toml", "dagger.lock", "RELEASING.md", ".releaseinclude", "src/untracked.py", ".github/workflows/CI.yml"]
     )
     head = git(destination, "rev-parse", "HEAD")
     assert git(destination, "rev-parse", "v42.0.0") == head

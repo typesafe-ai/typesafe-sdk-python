@@ -1,9 +1,8 @@
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import cast
+from typing import assert_type, cast
 
 import httpx2
-from typing_extensions import assert_type
 
 from typesafe_sdk import (
     AsyncTypeSafeClient,

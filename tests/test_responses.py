@@ -1,12 +1,11 @@
 import copy
 import pickle
-from typing import Any, cast
+from typing import Any, assert_type, cast
 
 import httpx2
 import pytest
 from pydantic import ValidationError
 from pydantic_core import from_json
-from typing_extensions import assert_type
 
 from tests.conftest import ClientFactory
 from tests.helpers import system_one

@@ -23,7 +23,7 @@ from typesafe_sdk import Choice, TypeSafeClient
 
 with TypeSafeClient() as client:
     response = client.system_one(
-        state={"document": "I was charged twice. Please fix this ASAP."},
+        state={"ticket": "I was charged twice. Please fix this ASAP."},
         questions={
             "category": Choice(
                 instructions="What is this ticket about?",

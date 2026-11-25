@@ -1,6 +1,7 @@
+from typing import assert_type
+
 import httpx2
 from tenacity import AsyncRetrying, Retrying
-from typing_extensions import assert_type
 
 from typesafe_sdk import AsyncTypeSafeClient, ListModelsResponse, Noul, SystemOneResponse, TypeSafeClient
 from typesafe_sdk._core.config import Config
